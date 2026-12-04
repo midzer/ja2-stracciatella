@@ -189,23 +189,39 @@ void CursorDatabaseClear(void)
 
 void SetMouseCursor(int offsetX, int offsetY)
 {
-	SDL_Cursor* cursor = SDL_CreateColorCursor(MOUSE_BUFFER->GetSurface(), offsetX, offsetY);
-	SDL_SetCursor(cursor);
-	if (MouseCursor)
-	{
-		SDL_FreeCursor(MouseCursor);
-	}
-	MouseCursor = cursor;
-	SDL_ShowCursor(SDL_ENABLE);
+  SDL_Cursor *pNewCursor;
+
+  if (MOUSE_BUFFER == NULL) {
+    return;
+  }
+
+  pNewCursor = SDL_CreateColorCursor(MOUSE_BUFFER->GetSurface(), offsetX, offsetY);
+
+  if (pNewCursor == NULL) {
+    FastDebugMsg(SDL_GetError());
+    return;
+  }
+
+  SDL_SetCursor(pNewCursor);
+  SDL_ShowCursor(SDL_ENABLE);
+
+  if (MouseCursor != NULL) {
+    SDL_FreeCursor(MouseCursor);
+  }
+
+  MouseCursor = pNewCursor;
 }
 
 void RemoveMouseCursor(void)
 {
-	SDL_ShowCursor(SDL_DISABLE);
-	if (MouseCursor)
-	{
-		SDL_FreeCursor(MouseCursor);
-	}
+  SDL_ShowCursor(SDL_DISABLE);
+
+  SDL_SetCursor(NULL);
+
+  if (MouseCursor != NULL) {
+    SDL_FreeCursor(MouseCursor);
+    MouseCursor = NULL;
+  }
 }
 
 BOOLEAN SetCurrentCursorFromDatabase(UINT32 uiCursorIndex)
